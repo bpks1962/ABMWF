@@ -1,0 +1,32 @@
+{
+  "name": "abmwf-workspace",
+  "version": "1.0.0",
+  "description": "All Bengal Municipal Workmens Federation (ABMWF) Management System with React, Node.js, Express, Supabase PostgreSQL, TypeScript, and Tailwind CSS",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,green\" \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "build": "npm run build:server && npm run build:client",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server run test",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "keywords": [
+    "abmwf",
+    "all-bengal-municipal-workmens-federation",
+    "municipality",
+    "west-bengal",
+    "supabase",
+    "postgresql",
+    "express",
+    "react",
+    "typescript"
+  ],
+  "author": "ABMWF",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
