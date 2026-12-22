@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Building2, Settings, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Settings, LogOut, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { BrandMark } from '../common/BrandMark';
 
@@ -15,6 +15,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Municipality List', path: '/municipalities', icon: Building2 },
+    { name: 'District Committees', path: '/district-committees', icon: Users },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 

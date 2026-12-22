@@ -140,6 +140,39 @@ export const getDistrictById = async (id: string) => {
   };
 };
 
+export const listDistrictCommittees = async (year: number) => {
+  const supabase = getSupabaseAdmin();
+
+  const [distRes, commRes] = await Promise.all([
+    supabase
+      .from('districts')
+      .select('id, district_name')
+      .order('district_name', { ascending: true }),
+    supabase
+      .from('district_committees')
+      .select('*')
+      .eq('membership_year', year),
+  ]);
+
+  if (distRes.error) throw distRes.error;
+  if (commRes.error) throw commRes.error;
+
+  const commMap = new Map<string, any>();
+  for (const row of commRes.data || []) {
+    commMap.set(row.district_id, row);
+  }
+
+  return (distRes.data || []).map((d: any) => {
+    const c = commMap.get(d.id);
+    return {
+      districtId: d.id,
+      districtName: d.district_name,
+      membershipYear: year,
+      committee: c ? mapDistrictCommittee(c, d.district_name) : null,
+    };
+  });
+};
+
 export const getDistrictCommittee = async (districtId: string, year: number) => {
   const district = await getDistrictById(districtId);
   const supabase = getSupabaseAdmin();

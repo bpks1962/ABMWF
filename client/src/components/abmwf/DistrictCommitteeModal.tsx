@@ -142,6 +142,7 @@ export const DistrictCommitteeModal: React.FC<DistrictCommitteeModalProps> = ({
   const footer = isEditing ? (
     <>
       <button
+        key="cancel-committee-btn"
         type="button"
         onClick={() => {
           setFieldErrors({});
@@ -153,6 +154,7 @@ export const DistrictCommitteeModal: React.FC<DistrictCommitteeModalProps> = ({
         Cancel
       </button>
       <button
+        key="submit-committee-btn"
         type="submit"
         form="district-committee-form"
         className="btn-primary text-xs"
@@ -164,13 +166,23 @@ export const DistrictCommitteeModal: React.FC<DistrictCommitteeModalProps> = ({
     </>
   ) : (
     <>
-      <button type="button" onClick={onClose} className="btn-secondary text-xs">
+      <button
+        key="close-committee-btn"
+        type="button"
+        onClick={onClose}
+        className="btn-secondary text-xs"
+      >
         Close
       </button>
       {committee ? (
         <button
+          key="edit-committee-btn"
           type="button"
-          onClick={() => setIsEditing(true)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsEditing(true);
+          }}
           className="btn-primary text-xs"
         >
           <Edit className="w-3.5 h-3.5" />
@@ -180,8 +192,13 @@ export const DistrictCommitteeModal: React.FC<DistrictCommitteeModalProps> = ({
         !isLoading &&
         !loadError && (
           <button
+            key="add-committee-btn"
             type="button"
-            onClick={() => setIsEditing(true)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsEditing(true);
+            }}
             className="btn-primary text-xs"
           >
             <Plus className="w-3.5 h-3.5" />

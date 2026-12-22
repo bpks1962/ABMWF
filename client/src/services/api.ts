@@ -73,9 +73,23 @@ export const authService = {
   },
 };
 
+export interface DistrictCommitteeOverviewItem {
+  districtId: string;
+  districtName: string;
+  membershipYear: number;
+  committee: DistrictCommittee | null;
+}
+
 export const districtService = {
   getAll: async () => {
     const res = await api.get<ApiResponse<District[]>>('/districts');
+    return res.data;
+  },
+  getAllCommittees: async (year: number) => {
+    const res = await api.get<ApiResponse<DistrictCommitteeOverviewItem[]>>(
+      '/districts/committees',
+      { params: { year } }
+    );
     return res.data;
   },
   getById: async (id: string) => {

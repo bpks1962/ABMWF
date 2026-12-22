@@ -11,6 +11,7 @@ export const AdminLayout: React.FC = () => {
     const path = location.pathname;
     if (path.startsWith('/dashboard')) return 'District & Municipality Management';
     if (path.startsWith('/municipalities')) return 'Municipality List';
+    if (path.startsWith('/district-committees')) return 'District Committees';
     if (path.startsWith('/settings')) return 'System Settings';
     return 'ABMWF Admin Portal';
   };

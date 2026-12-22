@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getDistricts,
+  getAllDistrictCommittees,
   getDistrict,
   getDistrictCommitteeHandler,
   createDistrictCommitteeHandler,
@@ -19,6 +20,7 @@ const router = Router();
 router.use(authenticateAdmin);
 
 router.get('/', getDistricts);
+router.get('/committees', getAllDistrictCommittees);
 router.get('/:id', validateRequest({ params: districtIdParamSchema }), getDistrict);
 router.get(
   '/:id/committee',

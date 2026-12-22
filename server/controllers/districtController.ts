@@ -3,6 +3,7 @@ import {
   getCurrentYear,
   getDistrictById,
   getDistrictCommittee,
+  listDistrictCommittees,
   listDistricts,
   upsertDistrictCommittee,
 } from '../services/abmwfService';
@@ -14,6 +15,24 @@ export const getDistricts = async (_req: Request, res: Response, next: NextFunct
     res.status(200).json({
       success: true,
       data: districts,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getAllDistrictCommittees = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const year = Number(req.query.year) || getCurrentYear();
+    const rows = await listDistrictCommittees(year);
+    res.status(200).json({
+      success: true,
+      membershipYear: year,
+      data: rows,
     });
   } catch (err) {
     next(err);
