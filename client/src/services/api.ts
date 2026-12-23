@@ -2,12 +2,14 @@ import axios from 'axios';
 import {
   ApiResponse,
   Admin,
+  BulkRecordItemPayload,
   DashboardStats,
   District,
   DistrictCommittee,
   DistrictCommitteePayload,
   MunicipalityDetails,
   MunicipalityFormPayload,
+  MunicipalityHistoryResponse,
   MunicipalityListItem,
   UnitCommittee,
 } from '../types';
@@ -150,6 +152,12 @@ export const municipalityService = {
     });
     return res.data;
   },
+  getHistory: async (id: string) => {
+    const res = await api.get<ApiResponse<MunicipalityHistoryResponse>>(
+      `/municipalities/${id}/history`
+    );
+    return res.data;
+  },
   create: async (payload: MunicipalityFormPayload) => {
     const res = await api.post<ApiResponse<any>>('/municipalities', payload);
     return res.data;
@@ -175,6 +183,15 @@ export const municipalityService = {
         committee: UnitCommittee | null;
       }>
     >(`/municipalities/${id}/committee`, { params: { year } });
+    return res.data;
+  },
+};
+
+export const recordService = {
+  bulkUpsert: async (membershipYear: number, records: BulkRecordItemPayload[]) => {
+    const res = await api.post<
+      ApiResponse<{ membershipYear: number; savedCount: number }>
+    >('/records/bulk', { membershipYear, records });
     return res.data;
   },
 };

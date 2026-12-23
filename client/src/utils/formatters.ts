@@ -41,3 +41,13 @@ export const toTelHref = (phone?: string | null): string => {
 };
 
 export const getCurrentYear = (): number => new Date().getFullYear();
+
+export const DEFAULT_START_YEAR = 2014;
+
+export const getDefaultYears = (currentYear = getCurrentYear()): number[] => {
+  const years: number[] = [];
+  for (let y = currentYear + 2; y >= DEFAULT_START_YEAR; y -= 1) {
+    years.push(y);
+  }
+  return years;
+};

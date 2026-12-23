@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { municipalityService } from '../../services/api';
-import { MunicipalityDetails } from '../../types';
+import { MunicipalityDetails, YearHistoryItem } from '../../types';
 import {
   formatDateDDMMYYYY,
   formatDateTimeDDMMYYYY,
   formatINR,
   toTelHref,
 } from '../../utils/formatters';
-import { Loader2, Phone, Edit, ChevronDown, ChevronUp, Users } from 'lucide-react';
+import { Loader2, Phone, Edit, ChevronDown, ChevronUp, Users, History, Plus } from 'lucide-react';
 
 interface MunicipalityViewModalProps {
   isOpen: boolean;
@@ -16,6 +16,14 @@ interface MunicipalityViewModalProps {
   municipalityId: string | null;
   membershipYear: number;
   onEdit: (municipalityId: string) => void;
+  onAddOrEditYear?: (municipality: {
+    id: string;
+    municipalityName: string;
+    municipalityType: 'Municipality' | 'Municipal Corporation';
+    districtId: string;
+    districtName: string;
+    year: number;
+  }) => void;
 }
 
 export const MunicipalityViewModal: React.FC<MunicipalityViewModalProps> = ({
@@ -24,8 +32,14 @@ export const MunicipalityViewModal: React.FC<MunicipalityViewModalProps> = ({
   municipalityId,
   membershipYear,
   onEdit,
+  onAddOrEditYear,
 }) => {
   const [details, setDetails] = useState<MunicipalityDetails | null>(null);
+  const [history, setHistory] = useState<YearHistoryItem[]>([]);
+  const [historyTotals, setHistoryTotals] = useState<{ totalMembers: number; totalAmount: number }>({
+    totalMembers: 0,
+    totalAmount: 0,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showDistrictCommittee, setShowDistrictCommittee] = useState(false);
@@ -38,8 +52,13 @@ export const MunicipalityViewModal: React.FC<MunicipalityViewModalProps> = ({
       try {
         setIsLoading(true);
         setErrorMsg(null);
-        const res = await municipalityService.getById(municipalityId, membershipYear);
+        const [res, histRes] = await Promise.all([
+          municipalityService.getById(municipalityId, membershipYear),
+          municipalityService.getHistory(municipalityId),
+        ]);
         setDetails(res.data);
+        setHistory(histRes.data.history || []);
+        setHistoryTotals(histRes.data.totals || { totalMembers: 0, totalAmount: 0 });
       } catch (err: any) {
         setErrorMsg(err.response?.data?.message || 'Failed to load municipality details.');
       } finally {
@@ -378,10 +397,125 @@ export const MunicipalityViewModal: React.FC<MunicipalityViewModalProps> = ({
             )}
           </section>
 
-          {/* SECTION F: Record Information */}
+          {/* SECTION F: Membership History (All Years) */}
+          <section className="border border-[#E3E3E3] rounded-lg overflow-hidden">
+            <div className="px-4 py-2.5 bg-[#F5F5F5] border-b border-[#E3E3E3] flex flex-wrap items-center justify-between gap-2">
+              <h4 className="inline-flex items-center gap-2 text-xs font-bold text-[#C92812] uppercase tracking-wide">
+                <History className="w-4 h-4" />
+                <span>Section F: Membership History (All Years)</span>
+              </h4>
+              {onAddOrEditYear && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAddOrEditYear({
+                      id: details.municipality.id,
+                      municipalityName: details.municipality.municipalityName,
+                      municipalityType: details.municipality.municipalityType,
+                      districtId: details.district.id,
+                      districtName: details.district.districtName,
+                      year: details.membershipYear - 1,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#C92812] text-white text-[11px] font-semibold hover:bg-[#A91F0D] transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Year Membership</span>
+                </button>
+              )}
+            </div>
+
+            {history.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-[#FAF9F7] border-b border-[#E3E3E3]">
+                      <th className="px-3 py-2 text-left font-bold text-[#171717]">Year</th>
+                      <th className="px-3 py-2 text-right font-bold text-[#171717]">Members</th>
+                      <th className="px-3 py-2 text-right font-bold text-[#171717]">Amount</th>
+                      <th className="px-3 py-2 text-left font-bold text-[#171717]">Unit Conf.</th>
+                      <th className="px-3 py-2 text-left font-bold text-[#171717]">Receipt No.</th>
+                      <th className="px-3 py-2 text-left font-bold text-[#171717]">Receipt Date</th>
+                      {onAddOrEditYear && (
+                        <th className="px-3 py-2 text-center font-bold text-[#171717]">Edit</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3E3E3]">
+                    {history.map((h) => (
+                      <tr
+                        key={h.id}
+                        className={
+                          h.membershipYear === details.membershipYear
+                            ? 'bg-[#FBE9E6]/40'
+                            : 'hover:bg-[#FAF9F7]'
+                        }
+                      >
+                        <td className="px-3 py-2 font-bold text-[#171717]">{h.membershipYear}</td>
+                        <td className="px-3 py-2 text-right font-mono font-semibold">
+                          {h.totalMembers.toLocaleString('en-IN')}
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono font-semibold text-[#16845B]">
+                          {formatINR(h.totalAmount)}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[#555555]">
+                          {formatDateDDMMYYYY(h.unitConferenceDate)}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[#171717]">
+                          {h.receiptNo || '-'}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[#555555]">
+                          {formatDateDDMMYYYY(h.receiptDate)}
+                        </td>
+                        {onAddOrEditYear && (
+                          <td className="px-3 py-2 text-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onAddOrEditYear({
+                                  id: details.municipality.id,
+                                  municipalityName: details.municipality.municipalityName,
+                                  municipalityType: details.municipality.municipalityType,
+                                  districtId: details.district.id,
+                                  districtName: details.district.districtName,
+                                  year: h.membershipYear,
+                                })
+                              }
+                              className="p-1 rounded text-[#C92812] hover:bg-[#FBE9E6]"
+                              title={`Edit ${h.membershipYear} record`}
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-[#FAF9F7] border-t border-[#E3E3E3] font-bold">
+                    <tr>
+                      <td className="px-3 py-2 text-[#171717]">All Years</td>
+                      <td className="px-3 py-2 text-right font-mono">
+                        {historyTotals.totalMembers.toLocaleString('en-IN')}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-[#16845B]">
+                        {formatINR(historyTotals.totalAmount)}
+                      </td>
+                      <td colSpan={onAddOrEditYear ? 4 : 3} />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            ) : (
+              <p className="px-4 py-5 text-xs text-[#777777] text-center">
+                No membership history recorded yet for this municipality.
+              </p>
+            )}
+          </section>
+
+          {/* SECTION G: Record Information */}
           <section className="border border-[#E3E3E3] rounded-lg p-4 bg-[#FAF9F7]">
             <h4 className="text-xs font-bold text-[#555555] uppercase tracking-wide mb-2.5">
-              Section F: Record Information
+              Section G: Record Information
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>

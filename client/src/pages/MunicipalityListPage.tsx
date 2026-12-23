@@ -14,15 +14,18 @@ import {
 } from '../types';
 import { useToast } from '../context/ToastContext';
 import { SearchableSelect } from '../components/common/SearchableSelect';
+import { YearSelect } from '../components/common/YearSelect';
 import { OfficialLetterhead } from '../components/common/OfficialLetterhead';
 import { DistrictCommitteeModal } from '../components/abmwf/DistrictCommitteeModal';
 import { MunicipalityFormModal } from '../components/abmwf/MunicipalityFormModal';
 import { MunicipalityViewModal } from '../components/abmwf/MunicipalityViewModal';
 import { DeleteMunicipalityModal } from '../components/abmwf/DeleteMunicipalityModal';
+import { MembershipRecordModal } from '../components/abmwf/MembershipRecordModal';
 import {
   formatDateDDMMYYYY,
   formatINR,
   getCurrentYear,
+  getDefaultYears,
 } from '../utils/formatters';
 import {
   Users,
@@ -44,6 +47,7 @@ import {
   Trash2,
   Loader2,
   PhoneCall,
+  CalendarPlus,
 } from 'lucide-react';
 
 type SortKey =
@@ -64,11 +68,7 @@ export const MunicipalityListPage: React.FC = () => {
 
   // Reference data
   const [districts, setDistricts] = useState<District[]>([]);
-  const [availableYears, setAvailableYears] = useState<number[]>(() => {
-    const yrs: number[] = [];
-    for (let y = currentYear + 2; y >= currentYear - 5; y -= 1) yrs.push(y);
-    return yrs;
-  });
+  const [availableYears, setAvailableYears] = useState<number[]>(() => getDefaultYears(currentYear));
 
   // Filters (initialized from URL query params when navigated from Dashboard)
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>(
@@ -134,6 +134,24 @@ export const MunicipalityListPage: React.FC = () => {
   }>({ open: false, municipalityId: null });
 
   const [deleteTarget, setDeleteTarget] = useState<MunicipalityListItem | null>(null);
+
+  const [yearModal, setYearModal] = useState<{
+    open: boolean;
+    municipalityId: string | null;
+    municipalityName: string;
+    municipalityType: 'Municipality' | 'Municipal Corporation';
+    districtId: string;
+    districtName: string;
+    initialYear: number;
+  }>({
+    open: false,
+    municipalityId: null,
+    municipalityName: '',
+    municipalityType: 'Municipality',
+    districtId: '',
+    districtName: '',
+    initialYear: currentYear - 1,
+  });
 
   // Close export dropdown on outside click
   useEffect(() => {
@@ -375,20 +393,14 @@ export const MunicipalityListPage: React.FC = () => {
             <label className="block text-[11px] font-bold text-[#555555] uppercase mb-1">
               Membership Year
             </label>
-            <select
+            <YearSelect
               value={selectedYear}
-              onChange={(e) => {
-                setSelectedYear(Number(e.target.value));
+              onChange={(yr) => {
+                setSelectedYear(yr);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E3E3E3] rounded-md h-[38px]"
-            >
-              {availableYears.map((yr) => (
-                <option key={yr} value={yr}>
-                  {yr}
-                </option>
-              ))}
-            </select>
+              availableYears={availableYears}
+            />
           </div>
 
           {/* Municipality Type Dropdown */}
@@ -755,6 +767,25 @@ export const MunicipalityListPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() =>
+                            setYearModal({
+                              open: true,
+                              municipalityId: row.id,
+                              municipalityName: row.municipalityName,
+                              municipalityType: row.municipalityType,
+                              districtId: row.districtId,
+                              districtName: row.districtName,
+                              initialYear: selectedYear - 1,
+                            })
+                          }
+                          className="p-1.5 rounded-md text-[#16845B] hover:bg-[#E8F5EF] transition-colors"
+                          title="Add / Edit Separate Year Membership"
+                          aria-label={`Add year membership for ${row.municipalityName}`}
+                        >
+                          <CalendarPlus className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
                             setFormModal({
                               open: true,
                               mode: 'edit',
@@ -904,6 +935,32 @@ export const MunicipalityListPage: React.FC = () => {
           setViewModal({ open: false, municipalityId: null });
           setFormModal({ open: true, mode: 'edit', municipalityId: id });
         }}
+        onAddOrEditYear={(m) => {
+          setViewModal({ open: false, municipalityId: null });
+          setYearModal({
+            open: true,
+            municipalityId: m.id,
+            municipalityName: m.municipalityName,
+            municipalityType: m.municipalityType,
+            districtId: m.districtId,
+            districtName: m.districtName,
+            initialYear: m.year,
+          });
+        }}
+      />
+
+      {/* Separate / Previous Year Membership Modal */}
+      <MembershipRecordModal
+        isOpen={yearModal.open}
+        onClose={() => setYearModal((prev) => ({ ...prev, open: false }))}
+        municipalityId={yearModal.municipalityId}
+        municipalityName={yearModal.municipalityName}
+        municipalityType={yearModal.municipalityType}
+        districtId={yearModal.districtId}
+        districtName={yearModal.districtName}
+        initialYear={yearModal.initialYear}
+        availableYears={availableYears}
+        onSaved={fetchMunicipalities}
       />
 
       {/* Delete Confirmation Modal */}

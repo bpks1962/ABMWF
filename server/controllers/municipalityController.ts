@@ -5,6 +5,7 @@ import {
   fetchMunicipalityDataset,
   getCurrentYear,
   getMunicipalityDetails,
+  getMunicipalityHistory,
   getUnitCommittee,
   updateMunicipalityAtomic,
   upsertUnitCommittee,
@@ -130,6 +131,22 @@ export const deleteMunicipality = async (
         result.deletedType === 'municipality'
           ? 'Municipality permanently deleted.'
           : `Membership record for ${year} deleted. Historical records preserved.`,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getMunicipalityHistoryHandler = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await getMunicipalityHistory(req.params.id);
+    res.status(200).json({
+      success: true,
       data: result,
     });
   } catch (err) {

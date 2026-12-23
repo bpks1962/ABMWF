@@ -209,6 +209,47 @@ export const updateRecord = async (
   }
 };
 
+export const bulkUpsertRecords = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const supabase = getSupabaseAdmin();
+    const year = Number(req.body.membershipYear);
+    const items = (req.body.records as any[]) || [];
+
+    const rowsToUpsert = items.map((item) => ({
+      municipality_id: item.municipalityId,
+      membership_year: year,
+      total_members: Number(item.totalMembers ?? 0),
+      total_amount: Number(item.totalAmount ?? 0),
+      unit_conference_date: cleanOptionalDate(item.unitConferenceDate),
+      receipt_no: cleanOptionalText(item.receiptNo),
+      receipt_date: cleanOptionalDate(item.receiptDate),
+      remark: cleanOptionalText(item.remark),
+    }));
+
+    const { data, error } = await supabase
+      .from('membership_records')
+      .upsert(rowsToUpsert, { onConflict: 'municipality_id,membership_year' })
+      .select('id, municipality_id, membership_year, total_members, total_amount');
+
+    if (error) throw error;
+
+    res.status(200).json({
+      success: true,
+      message: `Saved ${data?.length || rowsToUpsert.length} membership record(s) for ${year}.`,
+      data: {
+        membershipYear: year,
+        savedCount: data?.length || rowsToUpsert.length,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const deleteRecord = async (
   req: Request,
   res: Response,

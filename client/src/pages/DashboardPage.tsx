@@ -5,7 +5,7 @@ import { DashboardStats, District } from '../types';
 import { useToast } from '../context/ToastContext';
 import { DistrictCommitteeModal } from '../components/abmwf/DistrictCommitteeModal';
 import { MunicipalityFormModal } from '../components/abmwf/MunicipalityFormModal';
-import { formatINR, getCurrentYear } from '../utils/formatters';
+import { formatINR, getCurrentYear, getDefaultYears } from '../utils/formatters';
 import {
   MapPin,
   Building2,
@@ -22,11 +22,7 @@ export const DashboardPage: React.FC = () => {
   const currentYear = getCurrentYear();
 
   const [districts, setDistricts] = useState<District[]>([]);
-  const [availableYears, setAvailableYears] = useState<number[]>(() => {
-    const yrs: number[] = [];
-    for (let y = currentYear + 2; y >= currentYear - 5; y -= 1) yrs.push(y);
-    return yrs;
-  });
+  const [availableYears, setAvailableYears] = useState<number[]>(() => getDefaultYears(currentYear));
 
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [statsLoading, setStatsLoading] = useState<boolean>(true);

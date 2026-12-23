@@ -162,3 +162,41 @@ export interface DistrictCommitteePayload {
   cashierName?: string | null;
   cashierPhone?: string | null;
 }
+
+export interface YearHistoryItem {
+  id: string;
+  municipalityId: string;
+  membershipYear: number;
+  totalMembers: number;
+  totalAmount: number;
+  unitConferenceDate: string | null;
+  districtConferenceDate: string | null;
+  receiptNo: string | null;
+  receiptDate: string | null;
+  remark: string | null;
+  hasUnitCommittee: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MunicipalityHistoryResponse {
+  municipality: {
+    id: string;
+    municipalityName: string;
+    municipalityType: MunicipalityType;
+    districtId: string;
+    districtName: string;
+  };
+  history: YearHistoryItem[];
+  totals: MunicipalityTotals;
+}
+
+export interface BulkRecordItemPayload {
+  municipalityId: string;
+  totalMembers: number;
+  totalAmount: number;
+  unitConferenceDate?: string | null;
+  receiptNo?: string | null;
+  receiptDate?: string | null;
+  remark?: string | null;
+}

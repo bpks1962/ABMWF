@@ -9,6 +9,7 @@ import { Loader2 } from 'lucide-react';
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const MunicipalityListPage = lazy(() => import('./pages/MunicipalityListPage').then((m) => ({ default: m.MunicipalityListPage })));
+const BulkYearEntryPage = lazy(() => import('./pages/BulkYearEntryPage').then((m) => ({ default: m.BulkYearEntryPage })));
 const DistrictCommitteesPage = lazy(() => import('./pages/DistrictCommitteesPage').then((m) => ({ default: m.DistrictCommitteesPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
@@ -47,6 +48,7 @@ export const App: React.FC = () => {
                 <Route index element={<Navigate to="/dashboard" replace />} />
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="municipalities" element={<MunicipalityListPage />} />
+                <Route path="bulk-entry" element={<BulkYearEntryPage />} />
                 <Route path="district-committees" element={<DistrictCommitteesPage />} />
                 <Route path="settings" element={<SettingsPage />} />
               </Route>

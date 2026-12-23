@@ -4,6 +4,7 @@ import {
   getRecordById,
   createRecord,
   updateRecord,
+  bulkUpsertRecords,
   deleteRecord,
 } from '../controllers/recordController';
 import { authenticateAdmin } from '../middleware/auth';
@@ -12,6 +13,7 @@ import {
   recordIdParamSchema,
   createRecordBodySchema,
   updateRecordBodySchema,
+  bulkUpsertRecordsBodySchema,
 } from '../validators/abmwfValidators';
 
 const router = Router();
@@ -19,6 +21,7 @@ const router = Router();
 router.use(authenticateAdmin);
 
 router.get('/', getRecords);
+router.post('/bulk', validateRequest({ body: bulkUpsertRecordsBodySchema }), bulkUpsertRecords);
 router.get('/:id', validateRequest({ params: recordIdParamSchema }), getRecordById);
 router.post('/', validateRequest({ body: createRecordBodySchema }), createRecord);
 router.put(

@@ -6,10 +6,12 @@ import {
 } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { SearchableSelect } from '../components/common/SearchableSelect';
+import { YearSelect } from '../components/common/YearSelect';
 import { DistrictCommitteeModal } from '../components/abmwf/DistrictCommitteeModal';
 import {
   formatDateDDMMYYYY,
   getCurrentYear,
+  getDefaultYears,
   toTelHref,
 } from '../utils/formatters';
 import {
@@ -28,11 +30,7 @@ export const DistrictCommitteesPage: React.FC = () => {
   const { error } = useToast();
   const currentYear = getCurrentYear();
 
-  const [availableYears, setAvailableYears] = useState<number[]>(() => {
-    const yrs: number[] = [];
-    for (let y = currentYear + 2; y >= currentYear - 5; y -= 1) yrs.push(y);
-    return yrs;
-  });
+  const [availableYears, setAvailableYears] = useState<number[]>(() => getDefaultYears(currentYear));
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>('all');
@@ -193,17 +191,11 @@ export const DistrictCommitteesPage: React.FC = () => {
             <label className="block text-[11px] font-bold text-[#555555] uppercase mb-1">
               Membership Year
             </label>
-            <select
+            <YearSelect
               value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E3E3E3] rounded-md h-[38px]"
-            >
-              {availableYears.map((yr) => (
-                <option key={yr} value={yr}>
-                  {yr}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedYear}
+              availableYears={availableYears}
+            />
           </div>
 
           <div className="lg:col-span-4">
@@ -251,7 +243,7 @@ export const DistrictCommitteesPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs border-collapse min-w-[980px]">
+          <table className="w-full text-xs border-collapse min-w-[820px]">
             <thead className="bg-[#F5F5F5] border-b border-[#E3E3E3]">
               <tr>
                 <th className="px-3 py-3 text-left font-bold text-[#171717] w-14">Sl. No.</th>
@@ -265,9 +257,6 @@ export const DistrictCommitteesPage: React.FC = () => {
                 <th className="px-3 py-3 text-left font-bold text-[#171717]">
                   District President
                 </th>
-                <th className="px-3 py-3 text-left font-bold text-[#171717]">
-                  District Cashier
-                </th>
                 <th className="px-3 py-3 text-center font-bold text-[#171717] whitespace-nowrap">
                   Status
                 </th>
@@ -279,7 +268,7 @@ export const DistrictCommitteesPage: React.FC = () => {
             <tbody className="divide-y divide-[#E3E3E3]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-14 text-center">
+                  <td colSpan={7} className="py-14 text-center">
                     <div className="flex flex-col items-center gap-2">
                       <Loader2 className="w-7 h-7 text-[#C92812] animate-spin" />
                       <span className="text-xs font-medium text-[#777777]">
@@ -290,7 +279,7 @@ export const DistrictCommitteesPage: React.FC = () => {
                 </tr>
               ) : loadError ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center">
+                  <td colSpan={7} className="py-12 text-center">
                     <p className="text-xs font-semibold text-[#C62828] mb-2">{loadError}</p>
                     <button
                       type="button"
@@ -303,7 +292,7 @@ export const DistrictCommitteesPage: React.FC = () => {
                 </tr>
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-14 text-center text-[#777777]">
+                  <td colSpan={7} className="py-14 text-center text-[#777777]">
                     <p className="text-sm font-semibold text-[#171717]">
                       No matching districts found
                     </p>
@@ -330,9 +319,6 @@ export const DistrictCommitteesPage: React.FC = () => {
                       </td>
                       <td className="px-3 py-3">
                         {renderPersonCell(c?.presidentName, c?.presidentPhone)}
-                      </td>
-                      <td className="px-3 py-3">
-                        {renderPersonCell(c?.cashierName, c?.cashierPhone)}
                       </td>
                       <td className="px-3 py-3 text-center whitespace-nowrap">
                         {c ? (

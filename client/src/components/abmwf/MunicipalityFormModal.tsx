@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { SearchableSelect } from '../common/SearchableSelect';
+import { YearSelect } from '../common/YearSelect';
 import { districtService, municipalityService } from '../../services/api';
 import { District, MunicipalityType } from '../../types';
 import { useToast } from '../../context/ToastContext';
@@ -316,19 +317,11 @@ export const MunicipalityFormModal: React.FC<MunicipalityFormModalProps> = ({
                 <label className="block text-[11px] font-bold text-[#171717] uppercase mb-1">
                   Membership Year <span className="text-[#C62828]">*</span>
                 </label>
-                <select
+                <YearSelect
                   value={form.membershipYear}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, membershipYear: Number(e.target.value) }))
-                  }
-                  className="w-full px-3 py-2 text-sm bg-white border border-[#E3E3E3] rounded-md"
-                >
-                  {yearChoices.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(yr) => setForm((prev) => ({ ...prev, membershipYear: yr }))}
+                  availableYears={yearChoices}
+                />
               </div>
             </div>
           </div>

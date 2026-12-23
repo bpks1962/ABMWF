@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   getMunicipalities,
   getMunicipalityById,
+  getMunicipalityHistoryHandler,
   createMunicipality,
   updateMunicipality,
   deleteMunicipality,
@@ -25,6 +26,7 @@ const router = Router();
 router.use(authenticateAdmin);
 
 router.get('/', validateRequest({ query: municipalityListQuerySchema }), getMunicipalities);
+router.get('/:id/history', validateRequest({ params: municipalityIdParamSchema }), getMunicipalityHistoryHandler);
 router.get('/:id', validateRequest({ params: municipalityIdParamSchema }), getMunicipalityById);
 router.post('/', validateRequest({ body: createMunicipalityBodySchema }), createMunicipality);
 router.put(

@@ -236,8 +236,8 @@ export const getAvailableYears = async (): Promise<number[]> => {
   const currentYear = getCurrentYear();
   const years = new Set<number>();
 
-  // Always include a sensible window around the current year
-  for (let y = currentYear - 5; y <= currentYear + 2; y += 1) {
+  // Always include every year back-dated from 2014 through currentYear + 2
+  for (let y = 2014; y <= currentYear + 2; y += 1) {
     years.add(y);
   }
 
@@ -645,6 +645,93 @@ export const deleteMunicipalityOrYearRecord = async (
   if (error) throw error;
 
   return { deletedType: 'membership_record', id: existing.id, municipalityId: id, year: options.year };
+};
+
+export const getMunicipalityHistory = async (id: string) => {
+  const supabase = getSupabaseAdmin();
+
+  const { data: muni, error: muniErr } = await supabase
+    .from('municipalities')
+    .select('id, municipality_name, municipality_type, district_id, districts!inner(id, district_name)')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (muniErr) throw muniErr;
+  if (!muni) throw new AppError('Municipality not found', 404);
+
+  const [recRes, unitRes, distRes] = await Promise.all([
+    supabase
+      .from('membership_records')
+      .select('*')
+      .eq('municipality_id', id)
+      .order('membership_year', { ascending: false }),
+    supabase
+      .from('unit_committees')
+      .select('membership_year, secretary_name, secretary_phone, president_name, president_phone')
+      .eq('municipality_id', id),
+    supabase
+      .from('district_committees')
+      .select('membership_year, district_conference_date')
+      .eq('district_id', muni.district_id),
+  ]);
+
+  if (recRes.error) throw recRes.error;
+  if (unitRes.error) throw unitRes.error;
+  if (distRes.error) throw distRes.error;
+
+  const distConfMap = new Map<number, string | null>();
+  for (const dc of distRes.data || []) {
+    distConfMap.set(Number(dc.membership_year), dc.district_conference_date ?? null);
+  }
+
+  const unitMap = new Map<number, any>();
+  for (const uc of unitRes.data || []) {
+    unitMap.set(Number(uc.membership_year), uc);
+  }
+
+  const history = (recRes.data || []).map((r: any) => {
+    const yr = Number(r.membership_year);
+    const uc = unitMap.get(yr);
+    return {
+      id: r.id,
+      municipalityId: r.municipality_id,
+      membershipYear: yr,
+      totalMembers: Number(r.total_members),
+      totalAmount: Number(r.total_amount),
+      unitConferenceDate: r.unit_conference_date ?? null,
+      districtConferenceDate: distConfMap.get(yr) ?? null,
+      receiptNo: r.receipt_no ?? null,
+      receiptDate: r.receipt_date ?? null,
+      remark: r.remark ?? null,
+      hasUnitCommittee: Boolean(uc),
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    };
+  });
+
+  const totals = history.reduce(
+    (acc, r) => {
+      acc.totalMembers += r.totalMembers;
+      acc.totalAmount += r.totalAmount;
+      return acc;
+    },
+    { totalMembers: 0, totalAmount: 0 }
+  );
+  totals.totalAmount = Math.round(totals.totalAmount * 100) / 100;
+
+  const districtObj: any = Array.isArray(muni.districts) ? muni.districts[0] : muni.districts;
+
+  return {
+    municipality: {
+      id: muni.id,
+      municipalityName: muni.municipality_name,
+      municipalityType: muni.municipality_type,
+      districtId: muni.district_id,
+      districtName: districtObj?.district_name || '',
+    },
+    history,
+    totals,
+  };
 };
 
 export const getUnitCommittee = async (municipalityId: string, year: number) => {

@@ -130,6 +130,21 @@ export const updateRecordBodySchema = z.object({
   remark: optionalStringSchema(2000),
 });
 
+export const bulkRecordItemSchema = z.object({
+  municipalityId: uuidSchema,
+  totalMembers: z.coerce.number().int('Total members must be an integer').min(0).default(0),
+  totalAmount: z.coerce.number().min(0).max(999999999999.99).default(0),
+  unitConferenceDate: optionalDateSchema,
+  receiptNo: optionalStringSchema(100),
+  receiptDate: optionalDateSchema,
+  remark: optionalStringSchema(2000),
+});
+
+export const bulkUpsertRecordsBodySchema = z.object({
+  membershipYear: yearSchema,
+  records: z.array(bulkRecordItemSchema).min(1, 'At least one record is required').max(500),
+});
+
 export const municipalityListQuerySchema = z.object({
   districtId: z.string().trim().optional(),
   year: z.coerce.number().int().min(1950).max(2100).optional(),
